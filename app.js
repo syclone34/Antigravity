@@ -84,6 +84,10 @@ const elToast = document.getElementById('toast');
 
 // Initialize App
 document.addEventListener('DOMContentLoaded', () => {
+    // Detect if running inside a browser extension environment
+    if (window.chrome && chrome.runtime && chrome.runtime.id) {
+        document.body.classList.add('extension-popup');
+    }
     checkVaultInitialization();
     setupEventListeners();
     setupActivityListeners();
