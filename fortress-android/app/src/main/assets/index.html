@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fortress — Secure Zero-Knowledge Password Vault</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="app-container">
+        <!-- ================= AUTH VIEW ================= -->
+        <div id="auth-view" class="auth-view">
+            <div class="auth-logo">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect y="11" width="24" height="13" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <span>FORTRESS</span>
+            </div>
+            <p class="auth-subtitle">Zero-Knowledge AES-256 Vault</p>
+
+            <!-- Sign Up Screen (First-time user) -->
+            <div id="setup-card" class="auth-card hidden">
+                <h3>Create Master Password</h3>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 20px;">
+                    This password encrypts your entire vault. We do not store it. If you lose it, your data cannot be recovered.
+                </p>
+                <form id="setup-form">
+                    <div class="form-group">
+                        <label class="form-label" for="setup-pwd">Master Password</label>
+                        <div class="input-wrapper">
+                            <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
+                            <input type="password" id="setup-pwd" class="input-control" placeholder="Choose a strong master password" required autocomplete="new-password">
+                            <button type="button" class="toggle-pwd" data-target="setup-pwd">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="setup-pwd-confirm">Confirm Password</label>
+                        <div class="input-wrapper">
+                            <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 13c0 5-3.5 7.5-7.66 9.7a1 1 0 0 1-.68 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>
+                            <input type="password" id="setup-pwd-confirm" class="input-control" placeholder="Re-enter master password" required autocomplete="new-password">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Initialize Vault</button>
+                </form>
+            </div>
+
+            <!-- Login Screen (Returning user) -->
+            <div id="login-card" class="auth-card">
+                <h3>Unlock Vault</h3>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 20px;">
+                    Enter your Master Password to decrypt your credentials.
+                </p>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label class="form-label" for="login-pwd">Master Password</label>
+                        <div class="input-wrapper">
+                            <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                            <input type="password" id="login-pwd" class="input-control" placeholder="Enter master password" required autocomplete="current-password">
+                            <button type="button" class="toggle-pwd" data-target="login-pwd">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Unlock Vault</button>
+                </form>
+                <div style="margin-top: 15px; font-size: 0.75rem;">
+                    <a href="#" id="reset-vault-link" style="color: var(--status-danger); text-decoration: none; font-weight: 500;">Reset Vault (Deletes all passwords)</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= DASHBOARD VIEW ================= -->
+        <div id="dashboard-view" class="dashboard-view hidden">
+            <!-- Header -->
+            <header class="dash-header">
+                <div class="dash-logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect y="11" width="24" height="13" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    <span>Fortress</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-icon" id="btn-show-settings" title="Backup & Settings">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    </button>
+                    <button class="btn-icon" id="btn-lock" title="Lock Vault">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    </button>
+                </div>
+            </header>
+
+            <div class="dash-content">
+                <!-- Sidebar -->
+                <aside class="dash-sidebar">
+                    <div class="sidebar-section">
+                        <h4>Navigation</h4>
+                        <ul class="nav-list">
+                            <li class="nav-item active" data-tab="vault">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                                <span>Passwords</span>
+                            </li>
+                            <li class="nav-item" data-tab="generator">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                                <span>Generator</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="sidebar-section" id="sidebar-categories">
+                        <h4>Categories</h4>
+                        <ul class="nav-list">
+                            <li class="nav-item active" data-category="all">
+                                <div class="category-dot" style="background-color: var(--accent-cyan);"></div>
+                                <span>All Items</span>
+                            </li>
+                            <li class="nav-item" data-category="work">
+                                <div class="category-dot" style="background-color: #60a5fa;"></div>
+                                <span>Work</span>
+                            </li>
+                            <li class="nav-item" data-category="personal">
+                                <div class="category-dot" style="background-color: #34d399;"></div>
+                                <span>Personal</span>
+                            </li>
+                            <li class="nav-item" data-category="social">
+                                <div class="category-dot" style="background-color: #f472b6;"></div>
+                                <span>Social</span>
+                            </li>
+                            <li class="nav-item" data-category="finance">
+                                <div class="category-dot" style="background-color: #fbbf24;"></div>
+                                <span>Finance</span>
+                            </li>
+                        </ul>
+                    </div>
+                </aside>
+
+                <!-- Panel Content: Vault Dashboard -->
+                <main class="dash-panel" id="panel-vault">
+                    <div class="panel-controls">
+                        <div class="search-wrapper">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                            <input type="text" id="search-vault" class="search-input" placeholder="Search accounts, sites, usernames...">
+                        </div>
+                        <button class="btn btn-primary" id="btn-add-credential" style="width: auto;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            <span>Add New</span>
+                        </button>
+                    </div>
+
+                    <!-- Cards Display -->
+                    <div class="vault-grid" id="vault-grid">
+                        <!-- Dynamic content goes here -->
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="empty-state" class="empty-vault hidden">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        <h3>Your vault is empty</h3>
+                        <p style="font-size: 0.85rem; margin-top: 6px;">Add your first password or import an existing vault backup to get started.</p>
+                    </div>
+                </main>
+
+                <!-- Panel Content: Password Generator -->
+                <main class="dash-panel hidden" id="panel-generator">
+                    <div style="max-width: 600px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 20px;">
+                        <h2 style="font-family: var(--font-heading); font-weight: 600; font-size: 1.5rem;">Password Generator</h2>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: -10px;">Create secure, cryptographically random keys locally.</p>
+                        
+                        <div class="generator-card">
+                            <div class="gen-result-container">
+                                <div class="gen-password-text" id="gen-result">Generating...</div>
+                                <div class="gen-actions">
+                                    <button class="btn-icon" id="btn-gen-refresh" title="Regenerate">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"></path><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                                    </button>
+                                    <button class="btn-icon" id="btn-gen-copy" title="Copy password">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="strength-bar-container">
+                                <div class="strength-bar strong" id="gen-strength-bar"></div>
+                            </div>
+
+                            <div class="gen-settings">
+                                <div class="slider-group">
+                                    <div class="slider-header">
+                                        <span>Length</span>
+                                        <span id="length-val" style="font-weight: 600; color: var(--accent-cyan);">16</span>
+                                    </div>
+                                    <input type="range" id="length-slider" class="length-slider" min="6" max="64" value="16">
+                                </div>
+
+                                <div class="checkbox-grid">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="gen-opt-uppercase" checked>
+                                        <span>Uppercase (A-Z)</span>
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="gen-opt-lowercase" checked>
+                                        <span>Lowercase (a-z)</span>
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="gen-opt-numbers" checked>
+                                        <span>Numbers (0-9)</span>
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="gen-opt-symbols" checked>
+                                        <span>Symbols (!@#...)</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= ADD / EDIT MODAL ================= -->
+    <div class="modal-overlay" id="modal-credential">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="credential-modal-title">Add New Password</h3>
+                <button class="btn-icon" id="btn-close-credential-modal" style="width: 32px; height: 32px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <form id="credential-form">
+                <input type="hidden" id="credential-id">
+                
+                <div class="form-group">
+                    <label class="form-label" for="cred-title">Site / Account Name</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="cred-title" class="input-control" placeholder="e.g. Google, GitHub, Netflix" required style="padding-left: 16px;">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="cred-url">Website URL (Optional)</label>
+                    <div class="input-wrapper">
+                        <input type="url" id="cred-url" class="input-control" placeholder="e.g. https://google.com" style="padding-left: 16px;">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="cred-username">Username / Email</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="cred-username" class="input-control" placeholder="e.g. johndoe@gmail.com" required style="padding-left: 16px;">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <label class="form-label" for="cred-password" style="margin-bottom: 0;">Password</label>
+                        <button type="button" id="btn-modal-generate" style="background: none; border: none; color: var(--accent-cyan); font-size: 0.8rem; cursor: pointer; font-weight: 500;">Auto-Generate</button>
+                    </div>
+                    <div class="input-wrapper">
+                        <input type="password" id="cred-password" class="input-control" placeholder="Enter password" required style="padding-left: 16px;">
+                        <button type="button" class="toggle-pwd" data-target="cred-password">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex-row">
+                    <div class="form-group">
+                        <label class="form-label" for="cred-category">Category</label>
+                        <select id="cred-category" class="select-control">
+                            <option value="work">Work</option>
+                            <option value="personal">Personal</option>
+                            <option value="social">Social</option>
+                            <option value="finance">Finance</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-credential-modal" style="width: auto;">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="width: auto;">Save Entry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= SETTINGS / BACKUP MODAL ================= -->
+    <div class="modal-overlay" id="modal-settings">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Settings & Vault Backup</h3>
+                <button class="btn-icon" id="btn-close-settings-modal" style="width: 32px; height: 32px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            
+            <div class="settings-list">
+                <div class="settings-item">
+                    <div class="settings-text">
+                        <h5>Export Encrypted Vault</h5>
+                        <p>Download a file containing your encrypted passwords. You can import this into Fortress later.</p>
+                    </div>
+                    <div class="settings-action">
+                        <button class="btn btn-secondary" id="btn-export-vault" style="padding: 8px 16px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            <span>Export</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="settings-item">
+                    <div class="settings-text">
+                        <h5>Import Encrypted Vault</h5>
+                        <p>Restore or merge vault data from an exported backup file. Requires your Master Password.</p>
+                    </div>
+                    <div class="settings-action">
+                        <button class="btn btn-secondary" id="btn-trigger-import" style="padding: 8px 16px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                            <span>Import</span>
+                        </button>
+                        <input type="file" id="import-file" class="hidden" accept=".json">
+                    </div>
+                </div>
+
+                <div class="settings-item">
+                    <div class="settings-text">
+                        <h5>Change Master Password</h5>
+                        <p>Change your master key. Re-encrypts all entries in your vault.</p>
+                    </div>
+                    <div class="settings-action">
+                        <button class="btn btn-secondary" id="btn-trigger-change-master" style="padding: 8px 16px;">Change</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= CHANGE MASTER PASSWORD MODAL ================= -->
+    <div class="modal-overlay" id="modal-change-master">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Change Master Password</h3>
+                <button class="btn-icon" id="btn-close-change-master-modal" style="width: 32px; height: 32px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <form id="change-master-form">
+                <div class="form-group">
+                    <label class="form-label" for="current-master-pwd">Current Master Password</label>
+                    <input type="password" id="current-master-pwd" class="input-control" placeholder="Enter current master password" required style="padding-left: 16px;">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="new-master-pwd">New Master Password</label>
+                    <input type="password" id="new-master-pwd" class="input-control" placeholder="Enter new master password" required style="padding-left: 16px;">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="new-master-pwd-confirm">Confirm New Password</label>
+                    <input type="password" id="new-master-pwd-confirm" class="input-control" placeholder="Confirm new master password" required style="padding-left: 16px;">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-change-master" style="width: auto;">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="width: auto;">Update Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast">Copied to clipboard!</div>
+
+    <!-- Application Logic -->
+    <script src="crypto.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
