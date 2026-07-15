@@ -899,3 +899,24 @@ body::after {
         padding-bottom: 8px;
     }
 }
+
+/* Extension Popup Style overrides */
+body.extension-popup {
+    width: 450px;
+    height: 600px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    justify-content: flex-start;
+    align-items: flex-start;
+}
+
+body.extension-popup #app-container {
+    width: 450px;
+    height: 600px;
+    margin: 0;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    min-height: 100%;
+}
